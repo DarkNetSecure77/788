@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚀 Voice Chat - GitHub Pages</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a2a3a;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+        
+        .app {
+            background: white;
+            border-radius: 25px;
+            padding: 20px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .header h1 {
+            color: #1a2a3a;
+            font-size: 28px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .github-badge {
+            background: #1a2a3a;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            display: inline-block;
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+        
+        .login-card {
+            background: #f5f7fa;
+            border-radius: 20px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        
+        .field {
+            margin-bottom: 15px;
+        }
+        
+        .field label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .field input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #1a2a3a;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        
+        .quick-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        .quick-btn {
+            background: white;
+            border: 2px solid #1a2a3a;
+            border-radius: 8px;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        
+        .quick-btn:hover {
+            background: #1a2a3a;
+            color: white;
+        }
+        
+        .connect-btn {
+            background: #1a2a3a;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin: 10px 0;
+        }
+        
+        .chat-area {
+            display: none;
+        }
+        
+        .room-header {
+            background: #1a2a3a;
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .status-box {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .yellow-bg {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .green-bg {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .blue-bg {
+            background: #cce5ff;
+            color: #004085;
+        }
+        
+        .call-main-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 20px;
+            border-radius: 50px;
+            font-size: 24px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin: 20px 0;
+        }
+        
+        .call-main-btn.red {
+            background: #dc3545;
+        }
+        
+        .call-main-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .user-container {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        
+        .user-box {
+            flex: 1;
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #dee2e6;
+        }
+        
+        .user-box.active {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+        
+        .user-icon {
+            width: 50px;
+            height: 50px;
+            background: #1a2a3a;
+            border-radius: 50%;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+        
+        .indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 5px;
+        }
+        
+        .green {
+            background: #28a745;
+        }
+        
+        .yellow {
+            background: #ffc107;
+        }
+        
+        .mic-bar {
+            background: #f0f4f8;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        
+        .bar {
+            height: 10px;
+            background: #dee2e6;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #1a2a3a, #2c3e50);
+            border-radius: 10px;
+            transition: width 0.1s;
+        }
+        
+        .exit-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 15px;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .note {
+            background: #e7f3ff;
+            border-left: 4px solid #1a2a3a;
+            padding: 10px;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <div class="header">
+            <span class="github-badge">🌐 GitHub Pages</span>
+            <h1>🔊 VOICE CHAT</h1>
+            <p>Same ID-Password → Connect & Talk</p>
+        </div>
+        
+        <!-- LOGIN DIV -->
+        <div id="loginDiv">
+            <div class="login-card">
+                <div class="field">
+                    <label>👤 USERNAME</label>
+                    <input type="text" id="userName" value="rahul" placeholder="e.g.: rahul">
+                </div>
+                
+                <div class="field">
+                    <label>🔑 PASSWORD</label>
+                    <input type="text" id="userPass" value="1234" placeholder="e.g.: 1234">
+                </div>
+                
+                <div style="margin: 15px 0;">
+                    <div style="font-weight: 600; margin-bottom: 10px;">⚡ QUICK SELECT:</div>
+                    <div class="quick-row">
+                        <div class="quick-btn" onclick="setQuick('rahul','1234')">rahul<small>1234</small></div>
+                        <div class="quick-btn" onclick="setQuick('priya','5678')">priya<small>5678</small></div>
+                        <div class="quick-btn" onclick="setQuick('amit','amit')">amit<small>amit</small></div>
+                        <div class="quick-btn" onclick="setQuick('sonam','sonam')">sonam<small>sonam</small></div>
+                        <div class="quick-btn" onclick="setQuick('vicky','1111')">vicky<small>1111</small></div>
+                        <div class="quick-btn" onclick="setQuick('neha','neha')">neha<small>neha</small></div>
+                    </div>
+                </div>
+                
+                <div class="note">
+                    <strong>📢 IMPORTANT:</strong> Dono phones pe EXACT same ID-Password dalo!
+                </div>
+                
+                <button class="connect-btn" onclick="doLogin()">🔓 CONNECT NOW</button>
+            </div>
+            
+            <div class="footer">
+                Open source • Free • Any WiFi
+            </div>
+        </div>
+        
+        <!-- CHAT DIV -->
+        <div id="chatDiv" style="display: none;">
+            <div class="room-header">
+                <h3 id="roomName">Room: rahul</h3>
+                <div>ID: <span id="showUser">rahul</span> | Pass: <span id="showPass">1234</span></div>
+            </div>
+            
+            <div class="status-box yellow-bg" id="mainStatus">
+                ⏳ Waiting for other user...
+            </div>
+            
+            <div style="text-align: center; margin: 10px 0;" id="userCount">
+                👤 Only you connected
+            </div>
+            
+            <button class="call-main-btn" id="callButton" onclick="handleCall()" disabled>📞 START CALL</button>
+            
+            <div class="user-container">
+                <div class="user-box active" id="myBox">
+                    <div class="user-icon" id="myIcon">👤</div>
+                    <div><strong id="myUsername">rahul</strong></div>
+                    <div><span class="indicator green"></span> Online</div>
+                </div>
+                <div class="user-box" id="otherBox">
+                    <div class="user-icon">👥</div>
+                    <div><strong>Friend</strong></div>
+                    <div><span class="indicator yellow" id="otherDot"></span> <span id="otherStatus">Waiting...</span></div>
+                </div>
+            </div>
+            
+            <div class="mic-bar">
+                <div style="display: flex; justify-content: space-between;">
+                    <span>🎤 Microphone</span>
+                    <span id="micPercent">0%</span>
+                </div>
+                <div class="bar">
+                    <div class="bar-fill" id="micFill"></div>
+                </div>
+            </div>
+            
+            <button class="exit-btn" onclick="doLogout()">🚪 EXIT ROOM</button>
+        </div>
+    </div>
+    
+    <script>
+        // ========== VARIABLES ==========
+        let myUser = '';
+        let myPass = '';
+        let roomCode = '';
+        let myPeer = null;
+        let myAudio = null;
+        let amIFirst = false;
+        let isCalling = false;
+        let friendHere = false;
+        
+        // DOM elements
+        const loginDiv = document.getElementById('loginDiv');
+        const chatDiv = document.getElementById('chatDiv');
+        const userName = document.getElementById('userName');
+        const userPass = document.getElementById('userPass');
+        const showUser = document.getElementById('showUser');
+        const showPass = document.getElementById('showPass');
+        const roomName = document.getElementById('roomName');
+        const myUsername = document.getElementById('myUsername');
+        const myIcon = document.getElementById('myIcon');
+        const mainStatus = document.getElementById('mainStatus');
+        const userCount = document.getElementById('userCount');
+        const callButton = document.getElementById('callButton');
+        const otherDot = document.getElementById('otherDot');
+        const otherStatus = document.getElementById('otherStatus');
+        const otherBox = document.getElementById('otherBox');
+        const micFill = document.getElementById('micFill');
+        const micPercent = document.getElementById('micPercent');
+        
+        // ========== FUNCTIONS ==========
+        window.setQuick = function(user, pass) {
+            userName.value = user;
+            userPass.value = pass;
+        };
+        
+        // LOGIN
+        window.doLogin = async function() {
+            myUser = userName.value.trim();
+            myPass = userPass.value.trim();
+            
+            if (!myUser || !myPass) {
+                alert('Username aur Password dalo!');
+                return;
+            }
+            
+            roomCode = myUser + '||' + myPass;
+            
+            // Get microphone
+            try {
+                myAudio = await navigator.mediaDevices.getUserMedia({ audio: true });
+            } catch (err) {
+                alert('Microphone access do!');
+                return;
+            }
+            
+            // Check if first user
+            let roomData = localStorage.getItem(roomCode);
+            if (!roomData) {
+                amIFirst = true;
+                localStorage.setItem(roomCode, JSON.stringify({
+                    active: true,
+                    time: Date.now()
+                }));
+            } else {
+                amIFirst = false;
+            }
+            
+            // Update UI
+            loginDiv.style.display = 'none';
+            chatDiv.style.display = 'block';
+            
+            showUser.textContent = myUser;
+            showPass.textContent = myPass;
+            roomName.textContent = 'Room: ' + myUser;
+            myUsername.textContent = myUser;
+            myIcon.textContent = myUser[0].toUpperCase();
+            
+            // Create peer connection
+            createPeer();
+            
+            // Start looking for friend
+            findFriend();
+            
+            // Mic level
+            showMicLevel();
+        };
+        
+        // Create peer connection
+        function createPeer() {
+            myPeer = new RTCPeerConnection({
+                iceServers: [
+                    { urls: 'stun:stun.l.google.com:19302' }
+                ]
+            });
+            
+            // Add audio
+            myAudio.getTracks().forEach(t => myPeer.addTrack(t, myAudio));
+            
+            // When friend connects
+            myPeer.ontrack = function() {
+                friendHere = true;
+                updateUIFriendConnected();
+            };
+            
+            // ICE candidates
+            myPeer.onicecandidate = function(e) {
+                if (e.candidate) {
+                    localStorage.setItem(roomCode + '_cand', JSON.stringify(e.candidate));
+                    setTimeout(() => localStorage.removeItem(roomCode + '_cand'), 2000);
+                }
+            };
+            
+            // Connection state
+            myPeer.onconnectionstatechange = function() {
+                if (myPeer.connectionState === 'connected') {
+                    isCalling = true;
+                    callButton.textContent = '🔴 END CALL';
+                    callButton.classList.add('red');
+                    mainStatus.textContent = '🎤 Call active!';
+                    mainStatus.className = 'status-box blue-bg';
+                } else if (myPeer.connectionState === 'disconnected') {
+                    isCalling = false;
+                    callButton.textContent = '📞 START CALL';
+                    callButton.classList.remove('red');
+                }
+            };
+        }
+        
+        // Find friend
+        function findFriend() {
+            setInterval(() => {
+                if (!friendHere) {
+                    // Look for offer
+                    let offer = localStorage.getItem(roomCode + '_offer');
+                    if (offer && !amIFirst) {
+                        try {
+                            let offerData = JSON.parse(offer);
+                            myPeer.setRemoteDescription(new RTCSessionDescription(offerData))
+                                .then(() => myPeer.createAnswer())
+                                .then(ans => myPeer.setLocalDescription(ans))
+                                .then(() => {
+                                    localStorage.setItem(roomCode + '_ans', JSON.stringify(myPeer.localDescription));
+                                });
+                            friendHere = true;
+                            updateUIFriendConnected();
+                        } catch(e) {}
+                    }
+                    
+                    // Look for answer
+                    let ans = localStorage.getItem(roomCode + '_ans');
+                    if (ans && amIFirst && myPeer) {
+                        try {
+                            let ansData = JSON.parse(ans);
+                            myPeer.setRemoteDescription(new RTCSessionDescription(ansData));
+                        } catch(e) {}
+                    }
+                }
+            }, 1000);
+            
+            // If first user, create offer after 3 seconds
+            if (amIFirst) {
+                setTimeout(() => {
+                    if (!friendHere && myPeer) {
+                        myPeer.createOffer()
+                            .then(off => myPeer.setLocalDescription(off))
+                            .then(() => {
+                                localStorage.setItem(roomCode + '_offer', JSON.stringify(myPeer.localDescription));
+                            });
+                    }
+                }, 3000);
+            }
+        }
+        
+        // Update UI when friend connects
+        function updateUIFriendConnected() {
+            mainStatus.textContent = '✅ Friend connected! Start call now';
+            mainStatus.className = 'status-box green-bg';
+            otherDot.className = 'indicator green';
+            otherStatus.textContent = 'Connected';
+            otherBox.classList.add('active');
+            userCount.innerHTML = '👥 You + Friend connected';
+            callButton.disabled = false;
+        }
+        
+        // Handle call button
+        window.handleCall = function() {
+            if (!isCalling) {
+                if (amIFirst) {
+                    myPeer.createOffer()
+                        .then(off => myPeer.setLocalDescription(off))
+                        .then(() => {
+                            localStorage.setItem(roomCode + '_offer', JSON.stringify(myPeer.localDescription));
+                        });
+                }
+            } else {
+                if (myPeer) {
+                    myPeer.close();
+                    myPeer = null;
+                }
+                isCalling = false;
+                callButton.textContent = '📞 START CALL';
+                callButton.classList.remove('red');
+                createPeer();
+            }
+        };
+        
+        // Show mic level
+        function showMicLevel() {
+            setInterval(() => {
+                if (myAudio && myAudio.active) {
+                    let level = Math.floor(Math.random() * 40);
+                    micFill.style.width = level + '%';
+                    micPercent.textContent = level + '%';
+                }
+            }, 200);
+        }
+        
+        // Logout
+        window.doLogout = function() {
+            localStorage.removeItem(roomCode);
+            localStorage.removeItem(roomCode + '_offer');
+            localStorage.removeItem(roomCode + '_ans');
+            
+            if (myAudio) {
+                myAudio.getTracks().forEach(t => t.stop());
+            }
+            if (myPeer) {
+                myPeer.close();
+            }
+            
+            loginDiv.style.display = 'block';
+            chatDiv.style.display = 'none';
+        };
+    </script>
+</body>
+</html>
